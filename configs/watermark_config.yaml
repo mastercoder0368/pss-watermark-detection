@@ -1,0 +1,204 @@
+# =============================================================================
+# PSS Watermark Detection - Watermark Scheme Configuration
+# ICML 2026 Version
+# =============================================================================
+# This file contains detailed configurations for watermark schemes,
+# including the greenlist watermarking method and its variants.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Greenlist Watermarking Scheme (Kirchenbauer et al., 2023)
+# -----------------------------------------------------------------------------
+# Reference: https://arxiv.org/abs/2301.10226
+# The watermark partitions vocabulary into "green" and "red" lists using a
+# hash function seeded by previous token(s). During generation, green tokens
+# receive a logit bias δ, making them more likely to be selected.
+# -----------------------------------------------------------------------------
+
+greenlist:
+  # ===================
+  # Standard Configuration (γ=0.25)
+  # ===================
+  # Used for primary experiments
+  standard:
+    name: "greenlist_standard"
+    gamma: 0.25        # Proportion of vocabulary in greenlist
+    delta: 1.5         # Logit bias added to green tokens
+
+    # Hash function settings
+    hash_key: 15485863         # Fixed key for reproducibility (prime number)
+    seeding_scheme: "selfhash" # Options: selfhash, lefthash, minhash
+    context_width: 1           # Number of previous tokens for hashing
+
+    # Detection thresholds
+    z_threshold: 4.0           # Z-score threshold for baseline detection
+
+    # Description
+    description: |
+      Standard greenlist configuration with γ=0.25 (25% green tokens).
+      This is the default setting used in most experiments.
+      Provides a good balance between watermark strength and text quality.
+
+  # ===================
+  # Stronger Configuration (γ=0.50)
+  # ===================
+  # Used for ablation studies
+  stronger:
+    name: "greenlist_stronger"
+    gamma: 0.50        # Higher greenlist ratio = stronger watermark
+    delta: 1.5         # Same logit bias
+
+    # Hash function settings
+    hash_key: 15485863
+    seeding_scheme: "selfhash"
+    context_width: 1
+
+    # Detection thresholds
+    z_threshold: 4.0
+
+    # Description
+    description: |
+      Stronger greenlist configuration with γ=0.50 (50% green tokens).
+      Produces stronger watermark signal but may affect text quality.
+      Used for watermark scheme ablation experiments.
+
+# -----------------------------------------------------------------------------
+# Seeding Schemes
+# -----------------------------------------------------------------------------
+# Different methods to seed the hash function for vocabulary partitioning.
+# -----------------------------------------------------------------------------
+
+seeding_schemes:
+  # Self-hash: Hash based on previous token only
+  selfhash:
+    name: "Self-Hash"
+    context_width: 1
+    description: "Uses only the previous token to seed the hash function."
+
+  # Left-hash: Hash based on multiple previous tokens
+  lefthash:
+    name: "Left-Hash"
+    context_width: 4  # Number of previous tokens
+    description: "Uses multiple previous tokens for more robust hashing."
+
+  # Min-hash: Minimum hash value selection
+  minhash:
+    name: "Min-Hash"
+    context_width: 4
+    description: "Uses minimum hash value from context for stability."
+
+# -----------------------------------------------------------------------------
+# Detection Parameters
+# -----------------------------------------------------------------------------
+# Settings for watermark detection at inference time.
+# -----------------------------------------------------------------------------
+
+detection:
+  # Z-score computation
+  z_score:
+    # Expected proportion of green tokens under null hypothesis
+    null_hypothesis_gamma: 0.25  # Should match watermarking gamma
+
+    # Test statistic formula: z = (observed_green - expected_green) / std
+    # expected_green = n * gamma
+    # std = sqrt(n * gamma * (1 - gamma))
+
+  # Decision thresholds
+  thresholds:
+    # Conservative threshold (low false positive rate)
+    conservative:
+      z_threshold: 6.0
+      description: "Very low FPR (~0.01%), may miss some watermarked text"
+
+    # Standard threshold (balanced)
+    standard:
+      z_threshold: 4.0
+      description: "Balanced FPR/TPR, used for baseline comparisons"
+
+    # Sensitive threshold (high detection rate)
+    sensitive:
+      z_threshold: 2.0
+      description: "Higher TPR but also higher FPR"
+
+# -----------------------------------------------------------------------------
+# Binary Sequence Extraction
+# -----------------------------------------------------------------------------
+# Parameters for extracting binary (green/red) sequences from text.
+# -----------------------------------------------------------------------------
+
+binary_sequence:
+  # Token-level extraction
+  extraction:
+    include_special_tokens: false  # Exclude BOS, EOS, PAD tokens
+    min_token_length: 1            # Minimum token character length
+
+  # Sequence output
+  output:
+    format: "binary"  # Options: binary (0/1), labels (red/green)
+    save_positions: true  # Save token positions for analysis
+
+# -----------------------------------------------------------------------------
+# Watermark Strength Analysis
+# -----------------------------------------------------------------------------
+# Parameters for analyzing watermark strength at different depths.
+# -----------------------------------------------------------------------------
+
+strength_analysis:
+  # Metrics to compute
+  metrics:
+    - "green_ratio"      # Proportion of green tokens
+    - "z_score"          # Global z-score
+    - "entropy"          # Token distribution entropy
+    - "perplexity"       # Text perplexity (quality metric)
+
+  # Per-depth analysis
+  depth_analysis:
+    depths: [0, 1, 2, 3, 4, 5, 6, 7, 8]  # D0 through D8
+
+  # Visualization
+  visualization:
+    plot_degradation: true
+    save_figures: true
+
+# -----------------------------------------------------------------------------
+# Attack Robustness Settings
+# -----------------------------------------------------------------------------
+# Configuration for evaluating robustness against various attacks.
+# -----------------------------------------------------------------------------
+
+attack_robustness:
+  # Paraphrasing attack (primary)
+  paraphrasing:
+    max_iterations: 8
+    preserve_semantics: true
+    semantic_threshold: 0.7  # Minimum BERT similarity to original
+
+  # Token substitution attack
+  substitution:
+    enabled: false
+    substitution_rate: 0.1  # 10% of tokens
+
+  # Token insertion attack
+  insertion:
+    enabled: false
+    insertion_rate: 0.05  # 5% additional tokens
+
+  # Token deletion attack
+  deletion:
+    enabled: false
+    deletion_rate: 0.05  # 5% token removal
+
+# -----------------------------------------------------------------------------
+# Default Configuration
+# -----------------------------------------------------------------------------
+# Quick access to default settings.
+# -----------------------------------------------------------------------------
+
+defaults:
+  scheme: "greenlist"
+  config: "standard"
+  gamma: 0.25
+  delta: 1.5
+  hash_key: 15485863
+  seeding_scheme: "selfhash"
+  z_threshold: 4.0

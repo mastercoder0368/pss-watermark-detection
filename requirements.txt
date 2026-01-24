@@ -1,0 +1,117 @@
+# =============================================================================
+# PSS Watermark Detection - Requirements
+# =============================================================================
+# Install with: pip install -r requirements.txt
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Core Dependencies
+# -----------------------------------------------------------------------------
+
+# PyTorch (install separately with CUDA support)
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# Transformers and HuggingFace
+transformers>=4.36.0
+tokenizers>=0.15.0
+datasets>=2.16.0
+huggingface-hub>=0.20.0
+accelerate>=0.25.0
+safetensors>=0.4.0
+
+# -----------------------------------------------------------------------------
+# Machine Learning
+# -----------------------------------------------------------------------------
+
+# XGBoost (classifier)
+xgboost>=2.0.0
+
+# Scikit-learn
+scikit-learn>=1.3.0
+
+# Scipy for statistics
+scipy>=1.11.0
+
+# -----------------------------------------------------------------------------
+# Data Processing
+# -----------------------------------------------------------------------------
+
+# NumPy and Pandas
+numpy>=1.24.0
+pandas>=2.0.0
+
+# YAML configuration
+pyyaml>=6.0
+
+# Progress bars
+tqdm>=4.66.0
+
+# -----------------------------------------------------------------------------
+# NLP and Text Processing
+# -----------------------------------------------------------------------------
+
+# Sentence transformers for semantic similarity
+sentence-transformers>=2.2.0
+
+# NLTK for text processing (optional)
+nltk>=3.8.0
+
+# -----------------------------------------------------------------------------
+# Visualization (optional, for analysis)
+# -----------------------------------------------------------------------------
+
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# -----------------------------------------------------------------------------
+# Development and Testing
+# -----------------------------------------------------------------------------
+
+# Code formatting
+black>=23.0.0
+isort>=5.12.0
+
+# Linting
+flake8>=6.0.0
+pylint>=3.0.0
+
+# Type checking
+mypy>=1.5.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# -----------------------------------------------------------------------------
+# Utilities
+# -----------------------------------------------------------------------------
+
+# Logging
+colorlog>=6.7.0
+
+# File handling
+python-dotenv>=1.0.0
+
+# JSON handling
+orjson>=3.9.0
+
+# -----------------------------------------------------------------------------
+# Baseline Methods (optional - install as needed)
+# -----------------------------------------------------------------------------
+
+# For Binoculars baseline (Falcon models)
+# einops>=0.7.0
+
+# For RADAR baseline
+# sentencepiece>=0.1.99
+
+# -----------------------------------------------------------------------------
+# Jupyter (optional - for notebooks)
+# -----------------------------------------------------------------------------
+
+# jupyter>=1.0.0
+# jupyterlab>=4.0.0
+# ipywidgets>=8.0.0

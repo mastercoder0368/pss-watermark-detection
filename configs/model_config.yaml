@@ -1,0 +1,274 @@
+# =============================================================================
+# PSS Watermark Detection - Model Configuration
+# ICML 2026 Version
+# =============================================================================
+# This file contains configurations for all LLMs used for watermarking
+# and paraphrasing in the experiments.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Watermark Generation LLMs
+# -----------------------------------------------------------------------------
+# These models are used to generate watermarked AI text.
+# The watermark is applied during the generation process.
+# -----------------------------------------------------------------------------
+
+watermark_llms:
+  # Llama-2-7B (Original baseline)
+  llama-2-7b:
+    name: "Llama-2-7B"
+    model_id: "meta-llama/Llama-2-7b-hf"
+    model_type: "causal_lm"
+    tokenizer_id: "meta-llama/Llama-2-7b-hf"
+
+    # Model loading settings
+    torch_dtype: "float16"
+    device_map: "auto"
+    trust_remote_code: false
+    use_auth_token: true  # Requires HuggingFace login for Llama
+
+    # Generation parameters
+    generation:
+      max_new_tokens: 1500
+      temperature: 1.0
+      top_p: 0.9
+      top_k: 50
+      do_sample: true
+      repetition_penalty: 1.1
+
+    # Memory requirements
+    gpu_memory_gb: 14
+
+  # Llama-3-8B (Primary model for ICML experiments)
+  llama-3-8b:
+    name: "Llama-3-8B"
+    model_id: "meta-llama/Meta-Llama-3-8B"
+    model_type: "causal_lm"
+    tokenizer_id: "meta-llama/Meta-Llama-3-8B"
+
+    # Model loading settings
+    torch_dtype: "float16"
+    device_map: "auto"
+    trust_remote_code: false
+    use_auth_token: true
+
+    # Generation parameters
+    generation:
+      max_new_tokens: 1500
+      temperature: 1.0
+      top_p: 0.9
+      top_k: 50
+      do_sample: true
+      repetition_penalty: 1.1
+
+    # Memory requirements
+    gpu_memory_gb: 16
+
+  # Qwen2-7B (Cross-LLM experiments)
+  qwen2-7b:
+    name: "Qwen2-7B"
+    model_id: "Qwen/Qwen2-7B"
+    model_type: "causal_lm"
+    tokenizer_id: "Qwen/Qwen2-7B"
+
+    # Model loading settings
+    torch_dtype: "float16"
+    device_map: "auto"
+    trust_remote_code: true
+    use_auth_token: false
+
+    # Generation parameters
+    generation:
+      max_new_tokens: 1500
+      temperature: 1.0
+      top_p: 0.9
+      top_k: 50
+      do_sample: true
+      repetition_penalty: 1.1
+
+    # Memory requirements
+    gpu_memory_gb: 14
+
+# -----------------------------------------------------------------------------
+# Paraphrasing Models
+# -----------------------------------------------------------------------------
+# These models are used to paraphrase text for D1-D8 iterations.
+# They are instruction-tuned models for better paraphrasing quality.
+# -----------------------------------------------------------------------------
+
+paraphrasers:
+  # Mistral-7B-Instruct (Primary paraphraser)
+  mistral-7b:
+    name: "Mistral-7B-Instruct"
+    model_id: "mistralai/Mistral-7B-Instruct-v0.2"
+    model_type: "causal_lm"
+    tokenizer_id: "mistralai/Mistral-7B-Instruct-v0.2"
+
+    # Model loading settings
+    torch_dtype: "float16"
+    device_map: "auto"
+    trust_remote_code: false
+    use_auth_token: false
+
+    # Generation parameters
+    generation:
+      max_new_tokens: 2000
+      temperature: 0.7
+      top_p: 0.9
+      top_k: 50
+      do_sample: true
+      repetition_penalty: 1.1
+
+    # Prompt template (Mistral instruction format)
+    prompt_template: |
+      <s>[INST] Paraphrase the following text while preserving its meaning and approximate length. Output only the paraphrased text without any explanations.
+
+      {text} [/INST]
+
+    # Memory requirements
+    gpu_memory_gb: 14
+
+  # Qwen2-7B-Instruct (Cross-paraphraser experiments)
+  qwen2-7b:
+    name: "Qwen2-7B-Instruct"
+    model_id: "Qwen/Qwen2-7B-Instruct"
+    model_type: "causal_lm"
+    tokenizer_id: "Qwen/Qwen2-7B-Instruct"
+
+    # Model loading settings
+    torch_dtype: "float16"
+    device_map: "auto"
+    trust_remote_code: true
+    use_auth_token: false
+
+    # Generation parameters
+    generation:
+      max_new_tokens: 2000
+      temperature: 0.7
+      top_p: 0.9
+      top_k: 50
+      do_sample: true
+      repetition_penalty: 1.1
+
+    # Prompt template (Qwen chat format)
+    prompt_template: |
+      <|im_start|>system
+      You are a helpful assistant that paraphrases text while preserving meaning and length.<|im_end|>
+      <|im_start|>user
+      Paraphrase the following text. Output only the paraphrased text without any explanations.
+
+      {text}<|im_end|>
+      <|im_start|>assistant
+
+    # Memory requirements
+    gpu_memory_gb: 14
+
+  # Gemma-7B-IT (Cross-paraphraser experiments)
+  gemma-7b:
+    name: "Gemma-7B-IT"
+    model_id: "google/gemma-7b-it"
+    model_type: "causal_lm"
+    tokenizer_id: "google/gemma-7b-it"
+
+    # Model loading settings
+    torch_dtype: "float16"
+    device_map: "auto"
+    trust_remote_code: false
+    use_auth_token: true  # Requires agreement to Gemma terms
+
+    # Generation parameters
+    generation:
+      max_new_tokens: 2000
+      temperature: 0.7
+      top_p: 0.9
+      top_k: 50
+      do_sample: true
+      repetition_penalty: 1.1
+
+    # Prompt template (Gemma instruction format)
+    prompt_template: |
+      <start_of_turn>user
+      Paraphrase the following text while preserving its meaning and approximate length. Output only the paraphrased text without any explanations.
+
+      {text}<end_of_turn>
+      <start_of_turn>model
+
+    # Memory requirements
+    gpu_memory_gb: 16
+
+# -----------------------------------------------------------------------------
+# GGUF/GGML Models (for llama-cpp-python)
+# -----------------------------------------------------------------------------
+# Alternative quantized models for lower memory usage.
+# Use these if GPU memory is limited.
+# -----------------------------------------------------------------------------
+
+quantized_models:
+  mistral-7b-gguf:
+    name: "Mistral-7B-Instruct-GGUF"
+    model_path: "TheBloke/Mistral-7B-Instruct-v0.2-GGUF"
+    model_file: "mistral-7b-instruct-v0.2.Q4_K_M.gguf"
+
+    # llama-cpp settings
+    n_ctx: 4096
+    n_gpu_layers: 35  # Layers to offload to GPU
+    n_batch: 512
+
+    # Generation parameters
+    generation:
+      max_tokens: 2000
+      temperature: 0.7
+      top_p: 0.9
+
+    # Memory requirements
+    gpu_memory_gb: 6
+
+# -----------------------------------------------------------------------------
+# Baseline Detection Models
+# -----------------------------------------------------------------------------
+# Models used for baseline comparison methods.
+# -----------------------------------------------------------------------------
+
+baseline_models:
+  # Binoculars observer/performer models
+  binoculars:
+    observer:
+      model_id: "tiiuae/falcon-7b"
+      torch_dtype: "float16"
+    performer:
+      model_id: "tiiuae/falcon-7b-instruct"
+      torch_dtype: "float16"
+
+  # BERT for semantic similarity
+  semantic_similarity:
+    model_id: "sentence-transformers/all-MiniLM-L6-v2"
+
+# -----------------------------------------------------------------------------
+# Model Selection Helpers
+# -----------------------------------------------------------------------------
+# Default model selections for quick experiments.
+# -----------------------------------------------------------------------------
+
+defaults:
+  watermark_llm: "llama-3-8b"
+  paraphraser: "mistral-7b"
+
+# Model combinations for comprehensive experiments
+experiment_combinations:
+  # Primary experiments (reported in main paper)
+  primary:
+    watermark_llms: ["llama-3-8b"]
+    paraphrasers: ["mistral-7b"]
+    datasets: ["pg19"]
+
+  # Extended experiments (cross-LLM, cross-paraphraser)
+  extended:
+    watermark_llms: ["llama-3-8b", "qwen2-7b"]
+    paraphrasers: ["mistral-7b", "qwen2-7b", "gemma-7b"]
+    datasets: ["pg19", "cnn_dailymail", "wikitext"]
+
+  # Full grid (all combinations)
+  full:
+    watermark_llms: ["llama-2-7b", "llama-3-8b", "qwen2-7b"]
+    paraphrasers: ["mistral-7b", "qwen2-7b", "gemma-7b"]
+    datasets: ["pg19", "cnn_dailymail", "wikitext"]

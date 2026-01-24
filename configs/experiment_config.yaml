@@ -1,0 +1,356 @@
+# =============================================================================
+# PSS Watermark Detection - Experiment Configuration
+# ICML 2026 Version
+# =============================================================================
+# This is the master configuration file for all experiments.
+# Modify this file to customize datasets, models, and experimental settings.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# General Settings
+# -----------------------------------------------------------------------------
+experiment:
+  name: "pss_watermark_detection_icml2026"
+  seed: 42
+  output_dir: "results"
+  log_level: "INFO"
+  resume: true  # Resume from checkpoint if interrupted
+
+# -----------------------------------------------------------------------------
+# Dataset Configuration
+# -----------------------------------------------------------------------------
+datasets:
+  # Available datasets: pg19, cnn_dailymail, wikitext
+  active: ["pg19", "cnn_dailymail", "wikitext"]
+
+  pg19:
+    name: "pg19"
+    source: "deepmind/pg19"
+    num_samples: 1000
+    token_length: 1500  # Tokens per sample
+    min_length: 300     # Minimum tokens (for shorter text experiments)
+    split: "train"
+    cache_dir: "data/pg19"
+
+  cnn_dailymail:
+    name: "cnn_dailymail"
+    source: "cnn_dailymail"
+    version: "3.0.0"
+    num_samples: 1000
+    token_length: 1500
+    min_length: 300
+    split: "train"
+    cache_dir: "data/cnn_dailymail"
+
+  wikitext:
+    name: "wikitext"
+    source: "wikitext"
+    version: "wikitext-103-raw-v1"
+    num_samples: 1000
+    token_length: 1500
+    min_length: 300
+    split: "train"
+    cache_dir: "data/wikitext"
+
+# -----------------------------------------------------------------------------
+# Watermarking Configuration
+# -----------------------------------------------------------------------------
+watermarking:
+  # Available LLMs: llama-2-7b, llama-3-8b, qwen2-7b
+  active_llm: "llama-3-8b"
+
+  # Watermark scheme parameters
+  scheme: "greenlist"  # Kirchenbauer et al. (2023)
+  gamma: 0.25          # Greenlist ratio (0.25 = standard, 0.50 = stronger)
+  delta: 1.5           # Logit bias for green tokens
+  hash_key: 15485863   # Fixed hash key for reproducibility
+  seeding_scheme: "selfhash"  # How to seed the hash function
+
+  # Generation parameters
+  max_new_tokens: 1500
+  temperature: 1.0
+  top_p: 0.9
+  do_sample: true
+
+  # Output settings
+  output_dir: "data/{dataset}/watermarked"
+
+# -----------------------------------------------------------------------------
+# Paraphrasing Configuration
+# -----------------------------------------------------------------------------
+paraphrasing:
+  # Available paraphrasers: mistral-7b, qwen2-7b, gemma-7b
+  active_paraphraser: "mistral-7b"
+
+  # Paraphrasing settings
+  max_iterations: 8    # D1 through D8
+  preserve_length: true
+  length_tolerance: 0.2  # Allow 20% length variation
+
+  # Generation parameters
+  max_new_tokens: 2000
+  temperature: 0.7
+  top_p: 0.9
+
+  # Prompting
+  prompt_template: |
+    Paraphrase the following text while preserving its meaning and approximate length. 
+    Do not add any explanations or comments, just output the paraphrased text.
+    
+    Text: {text}
+    
+    Paraphrased text:
+
+  # Output settings
+  output_dir: "data/{dataset}/paraphrased"
+
+# -----------------------------------------------------------------------------
+# Detection Configuration
+# -----------------------------------------------------------------------------
+detection:
+  # Detection parameters (must match watermarking settings)
+  gamma: 0.25
+  hash_key: 15485863
+  seeding_scheme: "selfhash"
+
+  # Z-score threshold for baseline method
+  z_threshold: 4.0
+
+  # Output settings
+  output_dir: "results/{dataset}/detection"
+
+# -----------------------------------------------------------------------------
+# PSS Method Configuration
+# -----------------------------------------------------------------------------
+pss:
+  # Rolling window parameters
+  window_size: 50
+  stride: 10
+  non_fragmenting: true  # Expand windows to avoid cutting green runs
+
+  # Feature extraction
+  features:
+    # Z-score statistics (8 features)
+    z_score_stats: ["mean", "var", "min", "max", "skew", "kurtosis"]
+    z_score_autocorr: ["lag1", "lag2"]
+
+    # Run-length statistics (6 features)
+    run_length_stats: ["mean", "var", "min", "max", "skew", "kurtosis"]
+
+    # Run-frequency statistics (6 features)
+    run_freq_stats: ["mean", "var", "min", "max", "skew", "kurtosis"]
+
+  # PSS calculation
+  depth_range: [1, 8]  # D1 to D8
+  stability_metric: "std"  # Standard deviation across depths
+
+  # Output settings
+  output_dir: "results/{dataset}/pss"
+
+# -----------------------------------------------------------------------------
+# Classification Configuration
+# -----------------------------------------------------------------------------
+classification:
+  # Classifier settings
+  classifier: "xgboost"
+
+  # XGBoost hyperparameters
+  xgboost:
+    n_estimators: 600
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.85
+    colsample_bytree: 0.8
+    eval_metric: "auc"
+    random_state: 42
+    n_jobs: -1
+
+  # Train/test split
+  test_size: 0.3
+  stratify: true
+  n_splits: 30  # Number of random splits for mean±std
+
+  # Feature combinations to evaluate
+  feature_sets:
+    - name: "global_zscore"
+      features: ["global_z"]
+    - name: "local_zscore_20"
+      features: ["local_z_windows"]
+    - name: "static_features"
+      features: ["z_stats", "run_length", "run_freq", "autocorr"]
+    - name: "pss_static"
+      features: ["pss", "z_stats", "run_length", "run_freq", "autocorr"]
+
+  # Output settings
+  output_dir: "results/{dataset}/classification"
+
+# -----------------------------------------------------------------------------
+# Cross-Domain Evaluation Configuration
+# -----------------------------------------------------------------------------
+cross_domain:
+  enabled: true
+
+  # Train-test pairs
+  experiments:
+    - train: "pg19"
+      test: "cnn_dailymail"
+    - train: "pg19"
+      test: "wikitext"
+    - train: "cnn_dailymail"
+      test: "wikitext"
+    - train: "cnn_dailymail"
+      test: "pg19"
+    - train: "wikitext"
+      test: "cnn_dailymail"
+    - train: "wikitext"
+      test: "pg19"
+
+  # Output settings
+  output_dir: "results/cross_domain"
+
+# -----------------------------------------------------------------------------
+# Universal Classifier Configuration
+# -----------------------------------------------------------------------------
+universal_classifier:
+  enabled: true
+
+  # Training configuration (baseline setup)
+  train_config:
+    llm: "llama-3-8b"
+    paraphraser: "mistral-7b"
+    dataset: "pg19"
+    depths: [1, 2, 3]  # Train on D1-D3 only
+
+  # Test configurations (generalization tests)
+  test_configs:
+    - name: "baseline"
+      llm: "llama-3-8b"
+      paraphraser: "mistral-7b"
+      dataset: "pg19"
+    - name: "change_llm"
+      llm: "qwen2-7b"
+      paraphraser: "mistral-7b"
+      dataset: "pg19"
+    - name: "change_paraphraser"
+      llm: "llama-3-8b"
+      paraphraser: "gemma-7b"
+      dataset: "pg19"
+    - name: "change_domain"
+      llm: "llama-3-8b"
+      paraphraser: "mistral-7b"
+      dataset: "cnn_dailymail"
+    - name: "change_all"
+      llm: "qwen2-7b"
+      paraphraser: "qwen2-7b"
+      dataset: "wikitext"
+
+  # Output settings
+  output_dir: "results/universal_classifier"
+
+# -----------------------------------------------------------------------------
+# Baseline Methods Configuration
+# -----------------------------------------------------------------------------
+baselines:
+  enabled: true
+
+  # Methods to compare against
+  methods: ["deeptextmark", "binoculars", "radar"]
+
+  deeptextmark:
+    model_path: null  # Will download if not specified
+    batch_size: 32
+
+  binoculars:
+    observer_model: "tiiuae/falcon-7b"
+    performer_model: "tiiuae/falcon-7b-instruct"
+    threshold: 0.9
+
+  radar:
+    model_path: null  # Will download if not specified
+    batch_size: 32
+
+  # Output settings
+  output_dir: "results/baselines"
+
+# -----------------------------------------------------------------------------
+# Ablation Studies Configuration
+# -----------------------------------------------------------------------------
+ablations:
+  # Watermark scheme comparison
+  watermark_schemes:
+    enabled: true
+    gamma_values: [0.25, 0.50]
+    output_dir: "results/ablations/watermark_schemes"
+
+  # Shorter text experiments
+  shorter_texts:
+    enabled: true
+    token_lengths: [1500, 1000, 500, 300]
+    output_dir: "results/ablations/shorter_texts"
+
+  # Window/stride sensitivity
+  window_stride:
+    enabled: true
+    window_sizes: [40, 50, 60]
+    strides: [5, 10, 15]
+    output_dir: "results/ablations/window_stride"
+
+  # Realistic attack scenarios
+  realistic_attacks:
+    enabled: true
+    scenarios:
+      - name: "manual_edits_20"
+        edit_ratio: 0.2
+      - name: "manual_edits_30"
+        edit_ratio: 0.3
+      - name: "mixed_paraphraser"
+        paraphrasers: ["mistral-7b", "qwen2-7b"]  # Alternating
+    output_dir: "results/ablations/realistic_attacks"
+
+# -----------------------------------------------------------------------------
+# Evaluation Metrics Configuration
+# -----------------------------------------------------------------------------
+evaluation:
+  # Primary metrics
+  metrics: ["accuracy", "auc", "precision", "recall", "f1"]
+
+  # TPR at fixed FPR thresholds
+  tpr_at_fpr:
+    enabled: true
+    fpr_thresholds: [0.01, 0.05, 0.10]
+
+  # Semantic preservation analysis
+  semantic_analysis:
+    enabled: true
+    model: "sentence-transformers/all-MiniLM-L6-v2"
+
+  # Output settings
+  output_dir: "results/evaluation"
+
+# -----------------------------------------------------------------------------
+# Hardware Configuration
+# -----------------------------------------------------------------------------
+hardware:
+  # GPU settings
+  device: "cuda"  # cuda, cpu, or auto
+  gpu_ids: [0]    # List of GPU IDs to use
+
+  # Memory optimization
+  gradient_checkpointing: true
+  mixed_precision: true  # FP16 for faster inference
+
+  # Batch sizes (adjust based on GPU memory)
+  batch_sizes:
+    watermarking: 4
+    paraphrasing: 4
+    detection: 32
+    classification: 256
+
+# -----------------------------------------------------------------------------
+# Logging Configuration
+# -----------------------------------------------------------------------------
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/experiment.log"
+  console: true
