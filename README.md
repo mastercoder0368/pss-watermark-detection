@@ -1,5 +1,4 @@
 # PSS: Pattern Stability Score for Robust Watermark Detection
-### Paper: <link_here>
 
 Official implementation of **"Stability-Aware Feature Design for Robust Watermark Detection in Machine-Generated Text"**
 
@@ -13,14 +12,13 @@ The **Pattern Stability Score (PSS)** method introduces a novel approach to wate
 
 ### Key Results
 
-| Method | D1 | D3 | D5 | D8 |
-|--------|----|----|----|----|
-| Global z-score | 70.2% | 64.5% | 62.5% | 61.0% |
-| DeepTextMark | 61.2% | 48.3% | 43.2% | 39.8% |
-| Binoculars | 58.4% | 45.2% | 41.1% | 38.2% |
-| RADAR | 54.6% | 43.5% | 39.8% | 37.3% |
+| Method                  | D1        | D3        | D5        | D8        |
+| ----------------------- | --------- | --------- | --------- | --------- |
+| Global z-score          | 70.2%     | 64.5%     | 62.5%     | 61.0%     |
+| DeepTextMark            | 61.2%     | 48.3%     | 43.2%     | 39.8%     |
+| Binoculars              | 58.4%     | 45.2%     | 41.1%     | 38.2%     |
+| RADAR                   | 54.6%     | 43.5%     | 39.8%     | 37.3%     |
 | **PSS + Static (Ours)** | **92.1%** | **89.2%** | **87.8%** | **86.3%** |
-
 
 ### Key Features
 
@@ -65,6 +63,7 @@ CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python
 ### 1. Dataset Preparation
 
 Download and prepare datasets (PG-19, CNN/DailyMail, or WikiText):
+
 ```bash
 # PG-19 dataset
 python scripts/run_dataset_creation.py \
@@ -134,17 +133,18 @@ python scripts/run_all_experiments.py --config configs/experiment_config.yaml
 
 ### Supported Configurations
 
-| Component | Options |
-|-----------|---------|
-| **Datasets** | PG-19, CNN/DailyMail, WikiText |
-| **Watermark LLMs** | Llama-2-7B, Llama-3-8B, Qwen2-7B |
-| **Paraphrasers** | Mistral-7B-Instruct, Qwen2-7B-Instruct, Gemma-7B-IT |
-| **Watermark Settings** | γ=0.25 (standard), γ=0.50 (stronger) |
-| **Paraphrase Depths** | D0 (original) through D8 (8 iterations) |
+| Component              | Options                                             |
+| ---------------------- | --------------------------------------------------- |
+| **Datasets**           | PG-19, CNN/DailyMail, WikiText                      |
+| **Watermark LLMs**     | Llama-2-7B, Llama-3-8B, Qwen2-7B                    |
+| **Paraphrasers**       | Mistral-7B-Instruct, Qwen2-7B-Instruct, Gemma-7B-IT |
+| **Watermark Settings** | γ=0.25 (standard), γ=0.50 (stronger)                |
+| **Paraphrase Depths**  | D0 (original) through D8 (8 iterations)             |
 
 ### Running Specific Experiments
 
 #### Cross-Domain Evaluation
+
 ```bash
 python scripts/run_cross_domain.py \
     --train-dataset pg19 \
@@ -153,6 +153,7 @@ python scripts/run_cross_domain.py \
 ```
 
 #### Baseline Comparisons
+
 ```bash
 python scripts/run_baselines.py \
     --methods deeptextmark binoculars radar \
@@ -161,6 +162,7 @@ python scripts/run_baselines.py \
 ```
 
 #### Classification with Universal Classifier
+
 ```bash
 python scripts/run_classification.py \
     --train-config "llama3+mistral+pg19" \
@@ -215,40 +217,40 @@ PSS-Watermark-Detection/
 3. **Binary Sequence Extraction**: Convert text to green/red token sequences using watermark detector
 4. **Rolling Window Features**: Extract 20-dimensional feature vector per window:
    - Z-score statistics (mean, var, min, max, skew, kurtosis) — 8 features
-   - Run-length statistics — 6 features  
+   - Run-length statistics — 6 features
    - Run-frequency statistics — 6 features
 5. **Pattern Stability Score**: Compute cross-depth stability: `PSS_i = std(z_i^(1), ..., z_i^(K))`
 6. **Classification**: XGBoost classifier on PSS + static features
 
 ### Why PSS Works
 
-Paraphrasing *redistributes* watermark evidence rather than eliminating it. While global statistics are deflated by fragmenting green runs, doing so *consistently across windows and depths* is difficult without semantic drift. PSS captures this stability signal.
+Paraphrasing _redistributes_ watermark evidence rather than eliminating it. While global statistics are deflated by fragmenting green runs, doing so _consistently across windows and depths_ is difficult without semantic drift. PSS captures this stability signal.
 
 ## 📈 Results Summary
 
 ### Within-Domain Performance (PG-19, 1500 tokens)
 
-| Method | D1 | D4 | D8 | Avg |
-|--------|----|----|----|----|
-| Global z-score | 70.2 | 63.2 | 61.0 | 64.8 |
-| Local z-score | 66.1 | 57.5 | 57.8 | 60.5 |
-| Static features | 72.8 | 68.1 | 65.2 | 68.7 |
+| Method           | D1       | D4       | D8       | Avg      |
+| ---------------- | -------- | -------- | -------- | -------- |
+| Global z-score   | 70.2     | 63.2     | 61.0     | 64.8     |
+| Local z-score    | 66.1     | 57.5     | 57.8     | 60.5     |
+| Static features  | 72.8     | 68.1     | 65.2     | 68.7     |
 | **PSS + Static** | **92.1** | **88.4** | **86.3** | **88.9** |
 
 ### Cross-Domain Generalization
 
-| Train → Test | PSS + Static | DeepTextMark | Binoculars |
-|--------------|--------------|--------------|------------|
-| PG-19 → CNN/DM | **77-83%** | 24-42% | 23-40% |
-| CNN/DM → WikiText | **84-88%** | 28-47% | 27-45% |
-| WikiText → CNN/DM | **77-83%** | 21-38% | 20-36% |
+| Train → Test      | PSS + Static | DeepTextMark | Binoculars |
+| ----------------- | ------------ | ------------ | ---------- |
+| PG-19 → CNN/DM    | **77-83%**   | 24-42%       | 23-40%     |
+| CNN/DM → WikiText | **84-88%**   | 28-47%       | 27-45%     |
+| WikiText → CNN/DM | **77-83%**   | 21-38%       | 20-36%     |
 
 ### TPR at Fixed FPR (Critical for Deployment)
 
 | FPR Threshold | PSS + Static | Global z-score | Improvement |
-|---------------|--------------|----------------|-------------|
-| 1% | 84% TPR | 42% TPR | **2x** |
-| 5% | 92% TPR | 58% TPR | **1.6x** |
+| ------------- | ------------ | -------------- | ----------- |
+| 1%            | 84% TPR      | 42% TPR        | **2x**      |
+| 5%            | 92% TPR      | 58% TPR        | **1.6x**    |
 
 ## ⚙️ Configuration
 
@@ -261,16 +263,16 @@ datasets:
     num_samples: 1000
     token_length: 1500
 
-# Watermark settings  
+# Watermark settings
 watermark:
-  gamma: 0.25  # Greenlist ratio (0.25 or 0.50)
-  delta: 1.5   # Logit bias
-  
+  gamma: 0.25 # Greenlist ratio (0.25 or 0.50)
+  delta: 1.5 # Logit bias
+
 # Model settings
 models:
   watermark_llm: llama-3-8b
   paraphraser: mistral-7b-instruct
-  
+
 # PSS settings
 pss:
   window_size: 50
@@ -280,12 +282,12 @@ pss:
 
 ## 🖥️ Hardware Requirements
 
-| Task | GPU Memory | RAM | Time (1000 samples) |
-|------|------------|-----|---------------------|
-| Watermark Generation | 16GB | 32GB | ~2 hours |
-| Paraphrasing (D1-D8) | 16GB | 32GB | ~2 days |
-| Detection | 8GB | 16GB | ~1 hour |
-| PSS Analysis | - | 8GB | ~10 minutes |
+| Task                 | GPU Memory | RAM  | Time (1000 samples) |
+| -------------------- | ---------- | ---- | ------------------- |
+| Watermark Generation | 16GB       | 32GB | ~2 hours            |
+| Paraphrasing (D1-D8) | 16GB       | 32GB | ~2 days             |
+| Detection            | 8GB        | 16GB | ~1 hour             |
+| PSS Analysis         | -          | 8GB  | ~10 minutes         |
 
 ## 📖 Citation
 
@@ -295,6 +297,7 @@ If you find this work useful, please cite our paper:
 @inproceedings{,
 }
 ```
+
 ## 🙏 Acknowledgments
 
 - [PG-19 dataset](https://github.com/deepmind/pg19) from DeepMind
