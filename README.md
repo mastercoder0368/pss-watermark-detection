@@ -289,15 +289,6 @@ pss:
 | Detection            | 8GB        | 16GB | ~1 hour             |
 | PSS Analysis         | -          | 8GB  | ~10 minutes         |
 
-## 📖 Citation
-
-If you find this work useful, please cite our paper:
-
-```bibtex
-@inproceedings{,
-}
-```
-
 ## 🙏 Acknowledgments
 
 - [PG-19 dataset](https://github.com/deepmind/pg19) from DeepMind
