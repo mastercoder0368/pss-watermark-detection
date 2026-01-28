@@ -3,7 +3,7 @@
 Official implementation of **"Stability-Aware Feature Design for Robust Watermark Detection in Machine-Generated Text"**
 
 <p align="center">
-  <img src="figures/Pipeline.png" alt="PSS Pipeline" width="90%">
+  <img src="figures/Pipeline_updated_final.png" alt="PSS Pipeline" width="90%">
 </p>
 
 ## 📋 Overview
