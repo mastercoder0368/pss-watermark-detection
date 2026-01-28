@@ -289,17 +289,6 @@ pss:
 | Detection            | 8GB        | 16GB | ~1 hour             |
 | PSS Analysis         | -          | 8GB  | ~10 minutes         |
 
-## 🙏 Acknowledgments
-
-- [PG-19 dataset](https://github.com/deepmind/pg19) from DeepMind
-- [CNN/DailyMail dataset](https://huggingface.co/datasets/cnn_dailymail) from Hugging Face
-- [WikiText dataset](https://huggingface.co/datasets/wikitext) from Salesforce
-- Watermarking implementation based on [Kirchenbauer et al. (2023)](https://arxiv.org/abs/2301.10226)
-- [Mistral-7B](https://mistral.ai/) from Mistral AI
-- [Llama-3](https://llama.meta.com/) from Meta AI
-- [Qwen2](https://github.com/QwenLM/Qwen2) from Alibaba
-- [Gemma](https://ai.google.dev/gemma) from Google
-
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
